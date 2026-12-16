@@ -1,0 +1,9 @@
+# Local environment secrets (NEVER commit to Git)
+.env
+.env.local
+.env.*.local
+
+# Vercel & Node
+.vercel
+node_modules
+.DS_Store
