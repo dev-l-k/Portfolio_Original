@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 
 const REACTION_KEYS = ['spark', 'fire', 'rocket', 'heart'];
+const THEME_KEYS = ['amber', 'cyan', 'emerald', 'violet', 'crimson'];
 const ALIAS_PREFIXES = ['Cyber', 'Quantum', 'Neon', 'Cosmic', 'Hyper', 'Nova', 'Solar', 'Aero', 'Pixel', 'Orbit', 'Pulse', 'Turbo'];
 const ALIAS_SUFFIXES = ['Kite', 'Fox', 'Spark', 'Hawk', 'Wolf', 'Byte', 'Comet', 'Node', 'Bolt', 'Lynx', 'Viper', 'Wave'];
 
@@ -219,6 +220,10 @@ async function readAllSnapshot(dbUrl, authParam) {
     const countries = portfolio?.countries && typeof portfolio.countries === 'object'
         ? portfolio.countries
         : {};
+    const themeVotes = {};
+    for (const t of THEME_KEYS) {
+        themeVotes[t] = Math.max(0, Number(portfolio?.themeVotes?.[t]) || 0);
+    }
     return {
         firebaseConnected: true,
         views,
@@ -226,6 +231,7 @@ async function readAllSnapshot(dbUrl, authParam) {
         reactions,
         projectLikes,
         countries,
+        themeVotes,
         leaderboards
     };
 }
@@ -238,6 +244,7 @@ function defaultOfflinePayload() {
         reactions: { spark: 0, fire: 0, rocket: 0, heart: 0 },
         projectLikes: {},
         countries: {},
+        themeVotes: { amber: 0, cyan: 0, emerald: 0, violet: 0, crimson: 0 },
         leaderboards: { reflex: [], sprint: [] }
     };
 }
@@ -384,6 +391,28 @@ export default async function handler(req, res) {
                 const count = await atomicDelta(dbUrl, authParam, `portfolio/projectLikes/${pid}`, 1);
                 return res.status(200).json({ firebaseConnected: true, projectId: pid, liked: true, count });
             }
+        }
+
+        if (action === 'theme_vote') {
+            const theme = String(body?.theme || '').toLowerCase();
+            if (!THEME_KEYS.includes(theme)) {
+                return res.status(400).json({ error: 'Invalid theme' });
+            }
+            const voterPath = `portfolio/themeVoters/${ipUaHash}`;
+            const prevTheme = await rtdbGet(dbUrl, authParam, voterPath);
+            if (prevTheme !== theme) {
+                if (typeof prevTheme === 'string' && THEME_KEYS.includes(prevTheme)) {
+                    await atomicDelta(dbUrl, authParam, `portfolio/themeVotes/${prevTheme}`, -1).catch(() => {});
+                }
+                await atomicDelta(dbUrl, authParam, `portfolio/themeVotes/${theme}`, 1);
+                await rtdbPut(dbUrl, authParam, voterPath, theme);
+            }
+            const rawVotes = (await rtdbGet(dbUrl, authParam, 'portfolio/themeVotes')) || {};
+            const themeVotes = {};
+            for (const t of THEME_KEYS) {
+                themeVotes[t] = Math.max(0, Number(rawVotes?.[t]) || 0);
+            }
+            return res.status(200).json({ firebaseConnected: true, theme, themeVotes });
         }
 
         if (action === 'leaderboard') {

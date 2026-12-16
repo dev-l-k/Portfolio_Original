@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import telemetryHandler from './api/telemetry.js';
+import githubHandler from './api/github.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
@@ -49,7 +50,7 @@ const server = http.createServer(async (req, res) => {
     const urlObj = new URL(req.url || '/', `http://localhost:${PORT}`);
     const pathname = urlObj.pathname;
 
-    if (pathname === '/api/telemetry') {
+    if (pathname === '/api/telemetry' || pathname === '/api/github') {
         req.query = Object.fromEntries(urlObj.searchParams.entries());
         req.body = req.method === 'POST' ? await readBody(req) : undefined;
         res.status = code => {
@@ -61,7 +62,7 @@ const server = http.createServer(async (req, res) => {
             res.end(JSON.stringify(obj));
             return res;
         };
-        return telemetryHandler(req, res);
+        return pathname === '/api/github' ? githubHandler(req, res) : telemetryHandler(req, res);
     }
 
     const safeRel = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');

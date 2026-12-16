@@ -11,9 +11,15 @@
       ]
     },
     {
-      "source": "/api/(.*)",
+      "source": "/api/telemetry",
       "headers": [
         { "key": "Cache-Control", "value": "no-store, max-age=0" }
+      ]
+    },
+    {
+      "source": "/api/github",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, s-maxage=1800, stale-while-revalidate=3600" }
       ]
     }
   ]

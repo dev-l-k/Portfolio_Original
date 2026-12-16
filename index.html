@@ -2531,6 +2531,298 @@ header.site-header {
     border-right: 1px solid var(--border-subtle);
 }
 
+@property --holo-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+}
+
+@keyframes holoSpin {
+    from { --holo-angle: 0deg; }
+    to { --holo-angle: 360deg; }
+}
+
+/* Holographic Animated Gradient Borders & Sheen */
+.code-terminal-card,
+.radar-bento-card {
+    position: relative;
+}
+
+.code-terminal-card::after,
+.radar-bento-card::after,
+.project-card::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: conic-gradient(from var(--holo-angle, 0deg), var(--accent-primary), transparent 32%, var(--accent-secondary), transparent 68%, var(--accent-primary));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0.35;
+    animation: holoSpin 9s linear infinite;
+    transition: opacity 0.25s ease;
+}
+
+.project-card {
+    position: relative;
+}
+
+.project-card::before {
+    opacity: 0;
+}
+
+.project-card:hover::before {
+    opacity: 0.72;
+}
+
+/* Scroll-Driven Story Spine (#about) */
+.story-spine-wrap {
+    position: relative;
+    padding-left: 24px;
+}
+
+.story-spine-track {
+    position: absolute;
+    left: 6px;
+    top: 6px;
+    bottom: 6px;
+    width: 3px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+}
+
+.story-spine-fill {
+    width: 100%;
+    height: 33%;
+    border-radius: 999px;
+    background: var(--gradient-brand);
+    box-shadow: 0 0 14px var(--accent-primary);
+    transition: height 0.22s ease-out;
+}
+
+/* Inline Miniature Live Preview Inside Project Cards */
+.card-mini-preview {
+    margin: 12px 0 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: #030712;
+    overflow: hidden;
+    position: relative;
+}
+
+.projects-masonry.mini-off .card-mini-preview {
+    display: none;
+}
+
+.card-mini-chrome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 9px;
+    background: rgba(255, 255, 255, 0.04);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.64rem;
+    color: var(--text-muted);
+}
+
+.card-mini-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.card-mini-dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.24);
+}
+
+.card-mini-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.06), #050a18);
+}
+
+.card-mini-iframe {
+    width: 1024px;
+    height: 576px;
+    border: 0;
+    transform-origin: top left;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    background: #ffffff;
+}
+
+.card-mini-iframe.loaded {
+    opacity: 1;
+}
+
+.card-mini-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    pointer-events: none;
+}
+
+.card-mini-stage.ready .card-mini-fallback {
+    display: none;
+}
+
+/* Community Theme Vote Badges */
+.theme-vote-pct {
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    color: var(--accent-primary);
+    opacity: 0.9;
+}
+
+.theme-votes-note {
+    margin-top: 8px;
+    margin-bottom: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
+/* Live GitHub Activity Feed */
+.github-live-panel {
+    margin-top: 22px;
+}
+
+.github-live-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.github-repo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+@media (max-width: 760px) {
+    .github-repo-grid { grid-template-columns: 1fr; }
+}
+
+.github-repo-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 13px 14px;
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--border-subtle);
+    transition: var(--transition-snappy);
+}
+
+.github-repo-item:hover {
+    border-color: var(--border-accent);
+    background: rgba(255, 255, 255, 0.045);
+    transform: translateY(-2px);
+}
+
+.github-repo-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.github-repo-desc {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    line-height: 1.45;
+}
+
+.github-repo-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--accent-primary);
+}
+
+/* Share & QR Modal */
+.share-modal-body {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+}
+
+.share-qr-box {
+    padding: 14px;
+    border-radius: var(--radius-md);
+    background: #ffffff;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.share-url-mono {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-subtle);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+}
+
+.share-actions-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+}
+
+/* Printable Mini Resume / Developer Card Styles */
+@media print {
+    body { background: #ffffff !important; color: #0f172a !important; }
+    .site-header, #particles, #fireworksCanvas, .aurora-bg, .scroll-progress-bar,
+    .modal-backdrop, .toast-notice, .hero-telemetry-bar, .lab-grid, .site-footer,
+    .projects-toolbar, .card-mini-preview, .hero-cta-group { display: none !important; }
+    section { padding: 18px 0 !important; }
+    .bento-card, .project-card, .tech-item-card, .github-account-card {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+    }
+    .hero-name, .section-title, .card-heading, .project-title { color: #0f172a !important; }
+    .hero-bio, .journey-text, .project-desc, .section-desc { color: #334155 !important; }
+}
+
 #fireworksCanvas {
     position: fixed;
     inset: 0;
@@ -3203,6 +3495,12 @@ footer.site-footer {
                 </svg>
             </button>
 
+            <button class="control-pill-btn" id="ambientBtn" aria-label="Toggle ambient synth pad" aria-pressed="false" title="Ambient Synth Pad">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+                </svg>
+            </button>
+
             <button class="control-pill-btn" id="audioBtn" aria-label="Toggle subtle UI sound" aria-pressed="false" title="Toggle audio feedback">
                 <svg id="audioIconOn" viewBox="0 0 24 24" style="display:none;" aria-hidden="true">
                     <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
@@ -3339,7 +3637,7 @@ footer.site-footer {
   <span class="t-key">"startedCoding"</span>: <span class="t-str">"Age 10 (Mobile Screen)"</span>,
   <span class="t-key">"littleKitesBatch"</span>: <span class="t-str">"2023-2026"</span>,
   <span class="t-key">"community"</span>: <span class="t-str">"Hack Club Member"</span>,
-  <span class="t-key">"interests"</span>: [<span class="t-arr">"Marvel &amp; Sci-Fi"</span>, <span class="t-arr">"IoT"</span>],
+  <span class="t-key">"fandom"</span>: <span class="t-arr">"Spider-Man &amp; Marvel Movies"</span>,
   <span class="t-key">"stack"</span>: [
     <span class="t-arr">"JavaScript"</span>, <span class="t-arr">"Python"</span>,
     <span class="t-arr">"HTML5/CSS3"</span>, <span class="t-arr">"Firebase"</span>,
@@ -3416,7 +3714,7 @@ footer.site-footer {
         <div class="reveal-on-scroll">
             <div class="section-tag">01 — Story &amp; Milestones</div>
             <h2 class="section-title">
-                Coded on a phone at 8,<br>
+                Coded on a phone at 10,<br>
                 <span class="gradient-text">built for every screen now.</span>
             </h2>
             <div class="section-divider"></div>
@@ -3436,10 +3734,11 @@ footer.site-footer {
                             At <strong>age 10</strong>, <strong>DEV L KAKKOTH</strong> started programming directly on a <strong>mobile phone screen</strong>—writing markup and JavaScript logic on tiny touch keyboards long before ever using a desktop setup.
                         </p>
                         <p class="journey-text">
-                            Tap <strong>▶ Run</strong> on the phone simulator to see that early spark come alive!
+                            When taking a break from shipping code, I'm a dedicated <strong>Spider-Man fan</strong> who loves watching <strong>Marvel movies</strong> (strictly Marvel Cinematic Universe stories).
                         </p>
                         <div class="credential-meta-list" style="margin-top: 12px;">
-                            <span class="meta-pill">Marvel &amp; Sci-Fi Fan</span>
+                            <span class="meta-pill">🕷️ Spider-Man Fan</span>
+                            <span class="meta-pill">🎬 Marvel Movies Only</span>
                             <span class="meta-pill">Mobile-First Builder</span>
                         </div>
                     </div>
@@ -3561,23 +3860,26 @@ footer.site-footer {
                     Interactive Timeline &amp; Metrics
                 </h3>
 
-                <div class="milestone-tabs" role="tablist" aria-label="Journey Milestones">
-                    <button type="button" class="milestone-tab active" data-milestone="m1" aria-selected="true">Age 10 · Mobile Screen</button>
-                    <button type="button" class="milestone-tab" data-milestone="m2" aria-selected="false">2023–26 · Little KITEs</button>
-                    <button type="button" class="milestone-tab" data-milestone="m3" aria-selected="false">Now · Hack Club</button>
-                </div>
+                <div class="story-spine-wrap" id="storySpineWrap">
+                    <div class="story-spine-track" aria-hidden="true"><div class="story-spine-fill" id="storySpineFill"></div></div>
+                    <div class="milestone-tabs" role="tablist" aria-label="Journey Milestones">
+                        <button type="button" class="milestone-tab active" data-milestone="m1" aria-selected="true">Age 10 · Mobile Screen</button>
+                        <button type="button" class="milestone-tab" data-milestone="m2" aria-selected="false">2023–26 · Little KITEs</button>
+                        <button type="button" class="milestone-tab" data-milestone="m3" aria-selected="false">Now · Hack Club</button>
+                    </div>
 
-                <div class="milestone-panel active" id="milestone-m1">
-                    <h4>Starting Programming at Age 10 on a Mobile Screen</h4>
-                    <p>Before owning a full computer setup, DEV L KAKKOTH learned HTML, CSS, and JavaScript right on a phone screen—proving that curiosity matters more than hardware.</p>
-                </div>
-                <div class="milestone-panel" id="milestone-m2">
-                    <h4>Little KITEs Student (2023–2026 Batch)</h4>
-                    <p>Joined the 2023–26 Little KITEs student cohort, building real-world utilities, science-fair IoT sensor prototypes, and collaborative software projects.</p>
-                </div>
-                <div class="milestone-panel" id="milestone-m3">
-                    <h4>Member of Hack Club &amp; Multi-Hub Builder</h4>
-                    <p>Active in the Hack Club maker network, maintaining 4 GitHub accounts and 18+ live projects spanning webOS desktops, multiplayer-style board games, dev toolkits, PDF suites, and Android apps.</p>
+                    <div class="milestone-panel active" id="milestone-m1">
+                        <h4>Starting Programming at Age 10 on a Mobile Screen</h4>
+                        <p>Before owning a full computer setup, DEV L KAKKOTH learned HTML, CSS, and JavaScript right on a phone screen—proving that curiosity matters more than hardware.</p>
+                    </div>
+                    <div class="milestone-panel" id="milestone-m2">
+                        <h4>Little KITEs Student (2023–2026 Batch)</h4>
+                        <p>Joined the 2023–26 Little KITEs student cohort, building real-world utilities, science-fair IoT sensor prototypes, and collaborative software projects.</p>
+                    </div>
+                    <div class="milestone-panel" id="milestone-m3">
+                        <h4>Member of Hack Club &amp; Multi-Hub Builder</h4>
+                        <p>Active in the Hack Club maker network, maintaining 4 GitHub accounts and 18+ live projects spanning webOS desktops, multiplayer-style board games, dev toolkits, PDF suites, and Android apps.</p>
+                    </div>
                 </div>
 
                 <div class="stats-container">
@@ -3749,6 +4051,8 @@ footer.site-footer {
                     </svg>
                     <input type="search" id="projectSearchInput" placeholder="Search projects..." aria-label="Search projects">
                 </div>
+
+                <button type="button" class="btn-surprise" id="toggleMiniPreviewBtn" aria-pressed="true" title="Toggle inline live mini-previews inside cards">📺 Mini Previews: On</button>
 
                 <button type="button" class="btn-surprise" id="surpriseProjectBtn" title="Inspect a random project">🎲 Surprise</button>
 
@@ -4262,14 +4566,19 @@ footer.site-footer {
                 <p class="journey-text">Pick any palette or toggle background visual layers instantly.</p>
 
                 <div class="studio-theme-pills" role="group" aria-label="Theme Studio">
-                    <button type="button" class="studio-theme-pill" data-set-theme="amber"><span class="swatch-dot" style="background:#f59e0b;"></span>Amber</button>
-                    <button type="button" class="studio-theme-pill" data-set-theme="cyan"><span class="swatch-dot" style="background:#38bdf8;"></span>Cyan</button>
-                    <button type="button" class="studio-theme-pill" data-set-theme="emerald"><span class="swatch-dot" style="background:#10b981;"></span>Emerald</button>
-                    <button type="button" class="studio-theme-pill" data-set-theme="violet"><span class="swatch-dot" style="background:#c084fc;"></span>Violet</button>
-                    <button type="button" class="studio-theme-pill" data-set-theme="crimson"><span class="swatch-dot" style="background:#ec3750;"></span>Crimson</button>
+                    <button type="button" class="studio-theme-pill" data-set-theme="amber"><span class="swatch-dot" style="background:#f59e0b;"></span>Amber<span class="theme-vote-pct" id="theme-pct-amber"></span></button>
+                    <button type="button" class="studio-theme-pill" data-set-theme="cyan"><span class="swatch-dot" style="background:#38bdf8;"></span>Cyan<span class="theme-vote-pct" id="theme-pct-cyan"></span></button>
+                    <button type="button" class="studio-theme-pill" data-set-theme="emerald"><span class="swatch-dot" style="background:#10b981;"></span>Emerald<span class="theme-vote-pct" id="theme-pct-emerald"></span></button>
+                    <button type="button" class="studio-theme-pill" data-set-theme="violet"><span class="swatch-dot" style="background:#c084fc;"></span>Violet<span class="theme-vote-pct" id="theme-pct-violet"></span></button>
+                    <button type="button" class="studio-theme-pill" data-set-theme="crimson"><span class="swatch-dot" style="background:#ec3750;"></span>Crimson<span class="theme-vote-pct" id="theme-pct-crimson"></span></button>
                 </div>
+                <div class="theme-votes-note" id="themeVotesSummary">Community theme votes: pick any theme to vote live!</div>
 
                 <div class="fx-toggles-list">
+                    <div class="fx-toggle-row">
+                        <span>Ambient Synth Soundscape</span>
+                        <button type="button" class="switch-pill" id="toggleAmbientBtn" aria-label="Toggle ambient synth pad" aria-pressed="false"></button>
+                    </div>
                     <div class="fx-toggle-row">
                         <span>Constellation Particles</span>
                         <button type="button" class="switch-pill on" id="toggleParticlesBtn" aria-label="Toggle particles" aria-pressed="true"></button>
@@ -4435,6 +4744,23 @@ footer.site-footer {
                 </a>
             </div>
         </div>
+
+        <!-- Live GitHub Multi-Account Activity Feed (/api/github) -->
+        <div class="bento-card github-live-panel reveal-on-scroll" style="--reveal-delay: 260ms;">
+            <div class="github-live-header">
+                <div>
+                    <h3 class="card-heading" style="margin-bottom:2px;">🐙 Live GitHub Repository Activity</h3>
+                    <p class="journey-text" style="margin:0;">Latest pushed repositories across all 4 hubs (cached via <code>/api/github</code>).</p>
+                </div>
+                <span class="proof-chip"><strong id="githubTotalRepos">—</strong> Public Repos</span>
+            </div>
+            <div class="github-repo-grid" id="githubRecentGrid">
+                <div class="github-repo-item">
+                    <div class="github-repo-top"><span>Loading GitHub feed...</span></div>
+                    <div class="github-repo-desc">Fetching live repositories across dev-l-k, test3421699, project3421699, project974403.</div>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
 
@@ -4494,8 +4820,16 @@ footer.site-footer {
                     <span>Instagram</span>
                 </a>
 
-                <button type="button" class="copy-email-btn" id="btnSharePortfolio" aria-label="Share portfolio link">
-                    <span>🔗 Share</span>
+                <button type="button" class="copy-email-btn" id="btnDownloadDevCard" aria-label="Download Developer Card PNG">
+                    <span>🪪 Builder Card PNG</span>
+                </button>
+
+                <button type="button" class="copy-email-btn" id="btnPrintResume" aria-label="Print mini resume or save PDF">
+                    <span>📄 Print PDF</span>
+                </button>
+
+                <button type="button" class="copy-email-btn" id="btnSharePortfolio" aria-label="Share portfolio QR & link">
+                    <span>🔗 Share &amp; QR</span>
                 </button>
             </div>
         </div>
@@ -4573,6 +4907,27 @@ footer.site-footer {
     </div>
 </div>
 
+<!-- SHARE & DYNAMIC QR MODAL -->
+<div class="modal-backdrop" id="shareModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="modal-shell">
+        <div class="share-modal-body">
+            <div class="inspect-top" style="width:100%;">
+                <span class="project-badge-num">SHARE &amp; QR</span>
+                <button type="button" class="inspect-close-btn" id="shareCloseBtn" aria-label="Close share dialog">&times;</button>
+            </div>
+            <h3 class="inspect-title" id="shareModalTitle">Share DEV L KAKKOTH</h3>
+            <p class="inspect-desc" style="margin:0;">Scan on mobile or share via native sheet, copy link, or export a Builder Card PNG.</p>
+            <div class="share-qr-box" id="shareQrBox" aria-label="QR Code for portfolio URL"></div>
+            <div class="share-url-mono" id="shareUrlText">https://devlkakkoth.in/</div>
+            <div class="share-actions-grid">
+                <button type="button" class="btn-action btn-primary" id="shareNativeBtn">📤 Native Share</button>
+                <button type="button" class="btn-action" id="shareCopyBtn">📋 Copy Link</button>
+                <button type="button" class="btn-action" id="shareExportCardBtn">🪪 Builder Card PNG</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- TOAST NOTIFICATION -->
 <div class="toast-notice" id="toastNotice" role="alert" aria-live="polite">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
@@ -4595,12 +4950,16 @@ footer.site-footer {
         toastTimeout = setTimeout(() => toastNotice.classList.remove('show'), 2500);
     }
 
-    /* 2. AUDIO FEEDBACK */
+    /* 2. AUDIO FEEDBACK & AMBIENT SYNTH PAD */
     let audioCtx = null;
     let audioEnabled = false;
+    let ambientEnabled = false;
+    let ambientNodes = null;
     const audioBtn = document.getElementById('audioBtn');
     const audioIconOn = document.getElementById('audioIconOn');
     const audioIconOff = document.getElementById('audioIconOff');
+    const ambientBtn = document.getElementById('ambientBtn');
+    const toggleAmbientBtn = document.getElementById('toggleAmbientBtn');
 
     function initAudio() {
         if (!audioCtx) {
@@ -4625,6 +4984,73 @@ footer.site-footer {
             osc.stop(audioCtx.currentTime + duration);
         } catch (e) {}
     }
+
+    function stopAmbientPad() {
+        if (!ambientNodes) return;
+        try {
+            const { master, oscs, lfo } = ambientNodes;
+            if (audioCtx) {
+                master.gain.cancelScheduledValues(audioCtx.currentTime);
+                master.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.35);
+            }
+            setTimeout(() => {
+                oscs.forEach(o => { try { o.stop(); o.disconnect(); } catch {} });
+                try { lfo.stop(); lfo.disconnect(); } catch {}
+            }, 380);
+        } catch {}
+        ambientNodes = null;
+    }
+
+    function startAmbientPad() {
+        initAudio();
+        if (!audioCtx || ambientNodes) return;
+        try {
+            const master = audioCtx.createGain();
+            master.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+            master.gain.linearRampToValueAtTime(0.032, audioCtx.currentTime + 0.9);
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(410, audioCtx.currentTime);
+            filter.connect(master);
+            master.connect(audioCtx.destination);
+
+            const lfo = audioCtx.createOscillator();
+            const lfoGain = audioCtx.createGain();
+            lfo.frequency.setValueAtTime(0.14, audioCtx.currentTime);
+            lfoGain.gain.setValueAtTime(140, audioCtx.currentTime);
+            lfo.connect(lfoGain);
+            lfoGain.connect(filter.frequency);
+            lfo.start();
+
+            const oscs = [130.81, 196.0, 246.94].map((hz, i) => {
+                const osc = audioCtx.createOscillator();
+                osc.type = i === 1 ? 'triangle' : 'sine';
+                osc.frequency.setValueAtTime(hz, audioCtx.currentTime);
+                osc.connect(filter);
+                osc.start();
+                return osc;
+            });
+            ambientNodes = { master, oscs, lfo };
+        } catch {}
+    }
+
+    function toggleAmbient(forceState) {
+        ambientEnabled = typeof forceState === 'boolean' ? forceState : !ambientEnabled;
+        if (ambientEnabled) startAmbientPad();
+        else stopAmbientPad();
+        if (ambientBtn) {
+            ambientBtn.setAttribute('aria-pressed', String(ambientEnabled));
+            ambientBtn.style.color = ambientEnabled ? 'var(--accent-primary)' : '';
+        }
+        if (toggleAmbientBtn) {
+            toggleAmbientBtn.classList.toggle('on', ambientEnabled);
+            toggleAmbientBtn.setAttribute('aria-pressed', String(ambientEnabled));
+        }
+        showToast(ambientEnabled ? 'Ambient synth pad playing' : 'Ambient synth paused');
+    }
+
+    if (ambientBtn) ambientBtn.addEventListener('click', () => toggleAmbient());
+    if (toggleAmbientBtn) toggleAmbientBtn.addEventListener('click', () => toggleAmbient());
 
     function toggleAudio() {
         initAudio();
@@ -4658,7 +5084,10 @@ footer.site-footer {
         else document.documentElement.setAttribute('data-theme', name);
         themeDotBtns.forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-set-theme') === name));
         try { localStorage.setItem('devlk_theme_v4', name); } catch (e) {}
-        if (announce) showToast('Theme: ' + name.toUpperCase());
+        if (announce) {
+            showToast('Theme: ' + name.toUpperCase());
+            if (typeof window.__voteCommunityTheme === 'function') window.__voteCommunityTheme(name);
+        }
     }
 
     try {
@@ -4724,13 +5153,25 @@ footer.site-footer {
     }, { rootMargin: '-25% 0px -60% 0px' });
     document.querySelectorAll('section[id]').forEach(sec => sectionObserver.observe(sec));
 
-    /* 5. SCROLL PROGRESS */
+    /* 5. SCROLL PROGRESS & STORY CHAPTER SPINE */
     const progressBar = document.getElementById('progressBar');
-    window.addEventListener('scroll', () => {
-        if (!progressBar) return;
+    const aboutSectionEl = document.getElementById('about');
+    const storySpineFill = document.getElementById('storySpineFill');
+    function updateScrollEffects() {
         const h = document.documentElement.scrollHeight - window.innerHeight;
-        if (h > 0) progressBar.style.width = Math.min(100, Math.max(0, (window.scrollY / h) * 100)) + '%';
-    }, { passive: true });
+        if (progressBar && h > 0) {
+            progressBar.style.width = Math.min(100, Math.max(0, (window.scrollY / h) * 100)) + '%';
+        }
+        if (aboutSectionEl && storySpineFill) {
+            const rect = aboutSectionEl.getBoundingClientRect();
+            const viewH = window.innerHeight || 800;
+            const raw = (viewH * 0.65 - rect.top) / Math.max(rect.height * 0.72, 260);
+            const pct = Math.round(Math.min(100, Math.max(22, raw * 100)));
+            storySpineFill.style.height = pct + '%';
+        }
+    }
+    window.addEventListener('scroll', updateScrollEffects, { passive: true });
+    updateScrollEffects();
 
     /* 6. TYPING ROTATION */
     const words = [
@@ -4781,11 +5222,13 @@ footer.site-footer {
     });
 
     const cliAnswers = {
-        help: 'Commands: whoami, origin, kites, hackclub, projects, firework, contact, theme <amber|cyan|emerald|violet|crimson>, clear',
+        help: 'Commands: whoami, origin, kites, hackclub, marvel, projects, firework, contact, theme <amber|cyan|emerald|violet|crimson>, clear',
         whoami: 'DEV L KAKKOTH (DEV L K) — Student developer, Hack Club member & Little KITEs (2023–26) alum.',
         origin: 'Started programming at age 10 on a mobile screen—writing HTML & JS on touch keyboards.',
         kites: 'Little KITEs 2023–26 Batch — honed software, creative computing & IoT hardware skills.',
         hackclub: 'Active Hack Club member building open-source tools, browser games & web apps.',
+        marvel: 'Huge Spider-Man fan! Strictly watches Marvel Cinematic Universe movies. Friendly neighborhood coder energy.',
+        spidey: 'Spider-Man & Marvel Movies fan — great power in code, great responsibility in security!',
         projects: '18 live builds: Firework, GamesNew, Kerala Current Bill, StudyMate, ShortUrl, Chess Royale, PDF Tools, LUDO, IoT, BT, QR Scanner, Fast Speedtest, FrictionHub, Event Invitation, JSON ToolKit, PDF Tools V2, Recipe Hub, DevOS.',
         contact: 'Email: admin@devlkakkoth.in | GitHub: @dev-l-k | IG: @dev.logger2079'
     };
@@ -5105,6 +5548,98 @@ footer.site-footer {
         btn.textContent = `${base} (${count})`;
     });
 
+    // Inline Miniature Live Previews inside Demo Cards (lazy-loaded on viewport visibility)
+    const toggleMiniPreviewBtn = document.getElementById('toggleMiniPreviewBtn');
+    const miniFrameStages = [];
+
+    function scaleMiniIframe(stage, iframe) {
+        const w = stage.clientWidth;
+        if (w > 0) iframe.style.transform = `scale(${(w / 1024).toFixed(4)})`;
+    }
+
+    (function initCardMiniPreviews() {
+        const canLazyFrame = 'IntersectionObserver' in window;
+        const io = canLazyFrame ? new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                const stage = entry.target;
+                const iframe = stage.querySelector('.card-mini-iframe');
+                const src = stage.getAttribute('data-preview-src');
+                if (iframe && src && !iframe.getAttribute('src')) {
+                    iframe.setAttribute('src', src);
+                }
+                io.unobserve(stage);
+            });
+        }, { rootMargin: '140px' }) : null;
+
+        projectCards.forEach(card => {
+            const demoAnchor = card.querySelector('.project-card-footer a.demo-link');
+            const mainBox = card.querySelector('.project-card-main');
+            const footer = card.querySelector('.project-card-footer');
+            if (!demoAnchor || !mainBox || !footer) return;
+
+            const wrap = document.createElement('div');
+            wrap.className = 'card-mini-preview';
+
+            const chrome = document.createElement('div');
+            chrome.className = 'card-mini-chrome';
+            const dots = document.createElement('div');
+            dots.className = 'card-mini-dots';
+            dots.innerHTML = '<span></span><span></span><span></span>';
+            const hostLabel = document.createElement('span');
+            hostLabel.textContent = demoAnchor.href.replace(/^https?:\/\//, '').slice(0, 34);
+            const livePill = document.createElement('span');
+            livePill.textContent = 'LIVE';
+            livePill.style.color = 'var(--accent-primary)';
+            chrome.appendChild(dots);
+            chrome.appendChild(hostLabel);
+            chrome.appendChild(livePill);
+
+            const stage = document.createElement('div');
+            stage.className = 'card-mini-stage';
+            stage.setAttribute('data-preview-src', demoAnchor.href);
+
+            const fallback = document.createElement('div');
+            fallback.className = 'card-mini-fallback';
+            fallback.textContent = 'Loading live preview...';
+
+            const iframe = document.createElement('iframe');
+            iframe.className = 'card-mini-iframe';
+            iframe.loading = 'lazy';
+            iframe.tabIndex = -1;
+            iframe.title = (card.querySelector('.project-title')?.textContent || 'App') + ' Mini Preview';
+            iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms');
+            iframe.addEventListener('load', () => {
+                iframe.classList.add('loaded');
+                stage.classList.add('ready');
+            });
+
+            stage.appendChild(fallback);
+            stage.appendChild(iframe);
+            wrap.appendChild(chrome);
+            wrap.appendChild(stage);
+            card.insertBefore(wrap, footer);
+
+            miniFrameStages.push({ stage, iframe });
+            scaleMiniIframe(stage, iframe);
+            if (io) io.observe(stage);
+            else iframe.setAttribute('src', demoAnchor.href);
+        });
+
+        window.addEventListener('resize', () => {
+            miniFrameStages.forEach(({ stage, iframe }) => scaleMiniIframe(stage, iframe));
+        }, { passive: true });
+    })();
+
+    if (toggleMiniPreviewBtn && projectsGrid) {
+        toggleMiniPreviewBtn.addEventListener('click', () => {
+            const on = !projectsGrid.classList.toggle('mini-off');
+            toggleMiniPreviewBtn.setAttribute('aria-pressed', String(on));
+            toggleMiniPreviewBtn.textContent = on ? '📺 Mini Previews: On' : '📺 Mini Previews: Off';
+            if (on) miniFrameStages.forEach(({ stage, iframe }) => scaleMiniIframe(stage, iframe));
+        });
+    }
+
     // Surprise random project picker
     const surpriseProjectBtn = document.getElementById('surpriseProjectBtn');
     if (surpriseProjectBtn) {
@@ -5258,21 +5793,249 @@ footer.site-footer {
         });
     });
 
-    // Share Portfolio Button
-    const btnSharePortfolio = document.getElementById('btnSharePortfolio');
-    if (btnSharePortfolio) {
-        btnSharePortfolio.addEventListener('click', () => {
-            playTone(620, 'sine', 0.07);
-            const shareUrl = 'https://devlkakkoth.in/';
-            if (navigator.share) {
-                navigator.share({ title: 'DEV L KAKKOTH | Portfolio', text: 'Check out DEV L KAKKOTH\'s developer portfolio!', url: shareUrl }).catch(() => {});
-            } else if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(shareUrl).then(() => showToast('Portfolio URL copied!'));
-            } else {
-                showToast(shareUrl);
+    // Offline Pure-JS QR Code Generator (ISO/IEC 18004 EC-Level L, Versions 1..5)
+    function generateQrSvg(text) {
+        const gfExp = new Uint8Array(512);
+        const gfLog = new Uint8Array(256);
+        let x = 1;
+        for (let i = 0; i < 255; i++) {
+            gfExp[i] = x; gfLog[x] = i;
+            x <<= 1; if (x & 0x100) x ^= 0x11d;
+        }
+        for (let i = 255; i < 512; i++) gfExp[i] = gfExp[i - 255];
+        const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : gfExp[gfLog[a] + gfLog[b]];
+
+        function rsEncode(data, ecLen) {
+            let poly = [1];
+            for (let i = 0; i < ecLen; i++) {
+                const next = new Array(poly.length + 1).fill(0);
+                for (let j = 0; j < poly.length; j++) {
+                    next[j] ^= poly[j];
+                    next[j + 1] ^= gfMul(poly[j], gfExp[i]);
+                }
+                poly = next;
             }
-        });
+            const res = data.concat(new Array(ecLen).fill(0));
+            for (let i = 0; i < data.length; i++) {
+                const coef = res[i];
+                if (coef !== 0) {
+                    for (let j = 1; j < poly.length; j++) res[i + j] ^= gfMul(poly[j], coef);
+                }
+            }
+            return res.slice(data.length);
+        }
+
+        const raw = Array.from(new TextEncoder().encode(text));
+        const specs = [
+            [1, 21, 19, 7, []],
+            [2, 25, 34, 10, [6, 18]],
+            [3, 29, 55, 15, [6, 22]],
+            [4, 33, 80, 20, [6, 26]],
+            [5, 37, 108, 26, [6, 30]]
+        ];
+        const cleanRaw = raw.slice(0, 106);
+        const spec = specs.find(s => 4 + 8 + cleanRaw.length * 8 <= s[2] * 8) || specs[specs.length - 1];
+        const [ver, N, dcw, ecw, align] = spec;
+
+        const bits = [];
+        const pushBits = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+        pushBits(0b0100, 4);
+        pushBits(cleanRaw.length, 8);
+        cleanRaw.forEach(b => pushBits(b, 8));
+        for (let i = 0; i < 4 && bits.length < dcw * 8; i++) bits.push(0);
+        while (bits.length % 8 !== 0) bits.push(0);
+        const dataBytes = [];
+        for (let i = 0; i < bits.length; i += 8) {
+            let b = 0;
+            for (let j = 0; j < 8; j++) b |= (bits[i + j] << (7 - j));
+            dataBytes.push(b);
+        }
+        const pads = [0xec, 0x11];
+        let pi = 0;
+        while (dataBytes.length < dcw) dataBytes.push(pads[pi++ % 2]);
+        const codewords = dataBytes.concat(rsEncode(dataBytes, ecw));
+        const allBits = [];
+        codewords.forEach(c => { for (let i = 7; i >= 0; i--) allBits.push((c >> i) & 1); });
+
+        const grid = Array.from({ length: N }, () => new Array(N).fill(null));
+        const putFinder = (r0, c0) => {
+            for (let dr = -1; dr <= 7; dr++) {
+                for (let dc = -1; dc <= 7; dc++) {
+                    const r = r0 + dr, c = c0 + dc;
+                    if (r >= 0 && r < N && c >= 0 && c < N) {
+                        const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+                        const dark = inOuter && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+                        grid[r][c] = dark ? 1 : 0;
+                    }
+                }
+            }
+        };
+        putFinder(0, 0); putFinder(0, N - 7); putFinder(N - 7, 0);
+        align.forEach(r0 => align.forEach(c0 => {
+            if (grid[r0][c0] === null) {
+                for (let dr = -2; dr <= 2; dr++) {
+                    for (let dc = -2; dc <= 2; dc++) {
+                        grid[r0 + dr][c0 + dc] = (Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0)) ? 1 : 0;
+                    }
+                }
+            }
+        }));
+        for (let i = 8; i < N - 8; i++) {
+            if (grid[6][i] === null) grid[6][i] = i % 2 === 0 ? 1 : 0;
+            if (grid[i][6] === null) grid[i][6] = i % 2 === 0 ? 1 : 0;
+        }
+        grid[4 * ver + 9][8] = 1;
+        for (let i = 0; i < 9; i++) {
+            if (grid[8][i] === null) grid[8][i] = 0;
+            if (grid[i][8] === null) grid[i][8] = 0;
+        }
+        for (let i = 0; i < 8; i++) {
+            if (grid[8][N - 1 - i] === null) grid[8][N - 1 - i] = 0;
+            if (i < 7 && grid[N - 1 - i][8] === null) grid[N - 1 - i][8] = 0;
+        }
+
+        let bi = 0, col = N - 1, up = true;
+        while (col > 0) {
+            if (col === 6) col--;
+            for (let step = 0; step < N; step++) {
+                const r = up ? (N - 1 - step) : step;
+                for (const c of [col, col - 1]) {
+                    if (grid[r][c] === null) {
+                        const bit = bi < allBits.length ? allBits[bi++] : 0;
+                        grid[r][c] = bit ^ (((r + c) % 2 === 0) ? 1 : 0);
+                    }
+                }
+            }
+            col -= 2; up = !up;
+        }
+
+        // Format info: EC L (01) + Mask 0 (000) -> 0b111011111000100 (0x77c4)
+        const fmt = 0x77c4;
+        for (let k = 0; k < 15; k++) {
+            const bit = (fmt >> (14 - k)) & 1;
+            const [rA, cA] = k < 6 ? [8, k] : k === 6 ? [8, 7] : k === 7 ? [8, 8] : k === 8 ? [7, 8] : [14 - k, 8];
+            const [rB, cB] = k < 7 ? [N - 1 - k, 8] : [8, N - 15 + k];
+            grid[rA][cA] = bit;
+            grid[rB][cB] = bit;
+        }
+
+        let rects = '';
+        for (let r = 0; r < N; r++) {
+            for (let c = 0; c < N; c++) {
+                if (grid[r][c] === 1) rects += `<rect x="${c + 2}" y="${r + 2}" width="1" height="1" fill="#030712"/>`;
+            }
+        }
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${N + 4} ${N + 4}" width="176" height="176" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#ffffff"/>${rects}</svg>`;
     }
+
+    // Downloadable PNG Builder Card Generator (1200x630 Canvas)
+    function downloadDeveloperCardPng() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1200; canvas.height = 630;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent-primary').trim() || '#f59e0b';
+        const grad = ctx.createLinearGradient(0, 0, 1200, 630);
+        grad.addColorStop(0, '#030712');
+        grad.addColorStop(0.6, '#0b132b');
+        grad.addColorStop(1, '#111827');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 1200, 630);
+
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(28, 28, 1144, 574);
+
+        ctx.fillStyle = accent;
+        ctx.font = 'bold 24px monospace';
+        ctx.fillText('DEV L K  //  DEVELOPER BUILDER CARD', 72, 92);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 74px sans-serif';
+        ctx.fillText('DEV L KAKKOTH', 72, 186);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '28px sans-serif';
+        ctx.fillText('Coding Since Age 10 (Mobile Screen)  •  Little KITEs 2023–26  •  Hack Club', 72, 244);
+
+        const pills = ['18+ Shipped Builds', '4 GitHub Hubs', 'Spider-Man & Marvel Movies', 'Web · Games · Tools · IoT'];
+        let px = 72;
+        ctx.font = 'bold 21px monospace';
+        pills.forEach(p => {
+            const w = ctx.measureText(p).width + 36;
+            ctx.fillStyle = 'rgba(255,255,255,0.08)';
+            ctx.fillRect(px, 294, w, 46);
+            ctx.strokeStyle = accent;
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(px, 294, w, 46);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(p, px + 18, 324);
+            px += w + 16;
+        });
+
+        const viewsTxt = document.getElementById('uniqueViewCount')?.textContent || 'Live';
+        const siteUrl = (location.protocol.startsWith('http') ? location.origin : 'https://devlkakkoth.in');
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '24px monospace';
+        ctx.fillText(`URL: ${siteUrl}   |   Visitors: ${viewsTxt}`, 72, 462);
+        ctx.fillText('GitHub: @dev-l-k   |   Email: admin@devlkakkoth.in', 72, 506);
+
+        ctx.fillStyle = accent;
+        ctx.font = 'bold 22px monospace';
+        ctx.fillText('"Ship fast, learn everything."', 72, 560);
+
+        const link = document.createElement('a');
+        link.download = 'DEV-L-KAKKOTH-Card.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('Downloaded DEV-L-KAKKOTH-Card.png!');
+    }
+
+    // Share & QR Modal + Builder Card Buttons
+    const shareModalBackdrop = document.getElementById('shareModalBackdrop');
+    const shareCloseBtn = document.getElementById('shareCloseBtn');
+    const shareQrBox = document.getElementById('shareQrBox');
+    const shareUrlText = document.getElementById('shareUrlText');
+    const shareNativeBtn = document.getElementById('shareNativeBtn');
+    const shareCopyBtn = document.getElementById('shareCopyBtn');
+    const shareExportCardBtn = document.getElementById('shareExportCardBtn');
+    const btnSharePortfolio = document.getElementById('btnSharePortfolio');
+    const btnDownloadDevCard = document.getElementById('btnDownloadDevCard');
+    const btnPrintResume = document.getElementById('btnPrintResume');
+
+    function getShareUrl() {
+        return location.protocol.startsWith('http') ? location.href.split('#')[0] : 'https://devlkakkoth.in/';
+    }
+
+    function openShareModal() {
+        if (!shareModalBackdrop) return;
+        const shareUrl = getShareUrl();
+        if (shareUrlText) shareUrlText.textContent = shareUrl;
+        if (shareQrBox) shareQrBox.innerHTML = generateQrSvg(shareUrl);
+        shareModalBackdrop.classList.add('open');
+    }
+
+    function closeShareModal() {
+        if (shareModalBackdrop) shareModalBackdrop.classList.remove('open');
+    }
+
+    if (btnSharePortfolio) btnSharePortfolio.addEventListener('click', () => { playTone(620, 'sine', 0.07); openShareModal(); });
+    if (shareCloseBtn) shareCloseBtn.addEventListener('click', closeShareModal);
+    if (shareModalBackdrop) shareModalBackdrop.addEventListener('click', e => { if (e.target === shareModalBackdrop) closeShareModal(); });
+    if (shareNativeBtn) shareNativeBtn.addEventListener('click', () => {
+        const url = getShareUrl();
+        if (navigator.share) navigator.share({ title: 'DEV L KAKKOTH | Portfolio', text: 'Check out DEV L KAKKOTH\'s developer portfolio!', url }).catch(() => {});
+        else showToast('Use Copy Link or scan QR below');
+    });
+    if (shareCopyBtn) shareCopyBtn.addEventListener('click', () => {
+        const url = getShareUrl();
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => showToast('Portfolio URL copied!'));
+        else showToast(url);
+    });
+    if (btnDownloadDevCard) btnDownloadDevCard.addEventListener('click', () => { playTone(640, 'triangle', 0.08); downloadDeveloperCardPng(); });
+    if (shareExportCardBtn) shareExportCardBtn.addEventListener('click', () => { playTone(640, 'triangle', 0.08); downloadDeveloperCardPng(); });
+    if (btnPrintResume) btnPrintResume.addEventListener('click', () => window.print());
 
     // Dual-Mode Lab Arcade Tabs + Code Sprint Typing Challenge
     document.querySelectorAll('.lab-mode-tab').forEach(tab => {
@@ -5551,7 +6314,10 @@ footer.site-footer {
         { label: 'Theme: Emerald Matrix', hint: 'Theme', run: () => applyTheme('emerald', true) },
         { label: 'Theme: Violet Pulse', hint: 'Theme', run: () => applyTheme('violet', true) },
         { label: 'Theme: Hack Club Crimson', hint: 'Theme', run: () => applyTheme('crimson', true) },
-        { label: 'Toggle UI Sound Feedback', hint: 'Audio', run: toggleAudio }
+        { label: 'Toggle UI Sound Feedback', hint: 'Audio', run: toggleAudio },
+        { label: 'Toggle Ambient Synth Soundscape', hint: 'Music', run: () => toggleAmbient() },
+        { label: 'Share Portfolio & Scan QR Code', hint: 'QR', run: openShareModal },
+        { label: 'Export Builder Card (PNG Download)', hint: 'Export', run: downloadDeveloperCardPng }
     ];
 
     function updateCmdSelection(items) {
@@ -5608,6 +6374,7 @@ footer.site-footer {
         } else if (e.key === 'Escape') {
             closeCmdModal();
             closeInspectModal();
+            closeShareModal();
             closeMobileNav();
         }
     });
@@ -5990,6 +6757,9 @@ footer.site-footer {
         if (data.countries) {
             renderCountries(data.countries);
         }
+        if (data.themeVotes) {
+            renderThemeVotes(data.themeVotes);
+        }
         if (data.firebaseConnected && typeof data.views === 'number') {
             checkVisitorMilestone(data.views);
         }
@@ -5998,6 +6768,89 @@ footer.site-footer {
             renderLeaderboard(sprintLeaderboardList, data.leaderboards.sprint, 'WPM');
         }
     }
+
+    function renderThemeVotes(votesMap) {
+        if (!votesMap || typeof votesMap !== 'object') return;
+        const keys = ['amber', 'cyan', 'emerald', 'violet', 'crimson'];
+        const total = keys.reduce((sum, k) => sum + (Number(votesMap[k]) || 0), 0);
+        const summaryEl = document.getElementById('themeVotesSummary');
+        let topName = 'Amber', topVotes = 0;
+        keys.forEach(k => {
+            const count = Number(votesMap[k]) || 0;
+            const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+            const badge = document.getElementById('theme-pct-' + k);
+            if (badge) badge.textContent = total > 0 ? `${pct}%` : '';
+            if (count > topVotes) { topVotes = count; topName = k.charAt(0).toUpperCase() + k.slice(1); }
+        });
+        if (summaryEl) {
+            summaryEl.textContent = total > 0
+                ? `Community leader: ${topName} (${Math.round((topVotes / total) * 100)}% across ${total} votes)`
+                : 'Community theme votes: pick any theme to vote live!';
+        }
+    }
+
+    window.__voteCommunityTheme = async function(theme) {
+        try {
+            const res = await callTelemetry({ action: 'theme_vote', theme });
+            if (res && res.firebaseConnected && res.themeVotes) {
+                renderThemeVotes(res.themeVotes);
+            }
+        } catch {}
+    };
+
+    // Live GitHub Multi-Account Activity Feed (/api/github)
+    async function initGithubFeed() {
+        const totalEl = document.getElementById('githubTotalRepos');
+        const gridEl = document.getElementById('githubRecentGrid');
+        if (!gridEl) return;
+        try {
+            const res = await fetch('/api/github');
+            if (!res.ok) throw new Error('GitHub feed unavailable');
+            const data = await res.json();
+            if (totalEl && typeof data.totalPublicRepos === 'number' && data.totalPublicRepos > 0) {
+                totalEl.textContent = String(data.totalPublicRepos);
+            }
+            if (!data.live || !Array.isArray(data.recentRepos) || !data.recentRepos.length) {
+                return;
+            }
+            gridEl.innerHTML = '';
+            data.recentRepos.slice(0, 6).forEach(repo => {
+                const a = document.createElement('a');
+                a.className = 'github-repo-item';
+                a.href = typeof repo.url === 'string' && repo.url.startsWith('https://github.com/') ? repo.url : 'https://github.com/dev-l-k';
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+
+                const top = document.createElement('div');
+                top.className = 'github-repo-top';
+                const nameSpan = document.createElement('span');
+                nameSpan.textContent = `${repo.account}/${repo.name}`;
+                const starSpan = document.createElement('span');
+                starSpan.textContent = `★ ${Number(repo.stars) || 0}`;
+                top.appendChild(nameSpan);
+                top.appendChild(starSpan);
+
+                const desc = document.createElement('div');
+                desc.className = 'github-repo-desc';
+                desc.textContent = repo.description || 'Active repository build';
+
+                const meta = document.createElement('div');
+                meta.className = 'github-repo-meta';
+                const langSpan = document.createElement('span');
+                langSpan.textContent = repo.language || 'Web';
+                const dateSpan = document.createElement('span');
+                dateSpan.textContent = repo.pushedAt ? 'Updated ' + String(repo.pushedAt).slice(0, 10) : '';
+                meta.appendChild(langSpan);
+                if (dateSpan.textContent) meta.appendChild(dateSpan);
+
+                a.appendChild(top);
+                a.appendChild(desc);
+                a.appendChild(meta);
+                gridEl.appendChild(a);
+            });
+        } catch {}
+    }
+    initGithubFeed();
 
     async function callTelemetry(payload) {
         const res = await fetch('/api/telemetry', {
