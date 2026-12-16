@@ -4920,7 +4920,8 @@ footer.site-footer {
             <div class="share-qr-box" id="shareQrBox" aria-label="QR Code for portfolio URL"></div>
             <div class="share-url-mono" id="shareUrlText">https://devlkakkoth.in/</div>
             <div class="share-actions-grid">
-                <button type="button" class="btn-action btn-primary" id="shareNativeBtn">📤 Native Share</button>
+                <button type="button" class="btn-action btn-primary" id="shareNativeBtn">📤 Share QR + Link</button>
+                <button type="button" class="btn-action" id="shareDownloadQrBtn">📥 Save QR PNG</button>
                 <button type="button" class="btn-action" id="shareCopyBtn">📋 Copy Link</button>
                 <button type="button" class="btn-action" id="shareExportCardBtn">🪪 Builder Card PNG</button>
             </div>
@@ -5794,7 +5795,7 @@ footer.site-footer {
     });
 
     // Offline Pure-JS QR Code Generator (ISO/IEC 18004 EC-Level L, Versions 1..5)
-    function generateQrSvg(text) {
+    function encodeQrMatrix(text) {
         const gfExp = new Uint8Array(512);
         const gfLog = new Uint8Array(256);
         let x = 1;
@@ -5918,7 +5919,11 @@ footer.site-footer {
             grid[rA][cA] = bit;
             grid[rB][cB] = bit;
         }
+        return { grid, N };
+    }
 
+    function generateQrSvg(text) {
+        const { grid, N } = encodeQrMatrix(text);
         let rects = '';
         for (let r = 0; r < N; r++) {
             for (let c = 0; c < N; c++) {
@@ -5926,6 +5931,64 @@ footer.site-footer {
             }
         }
         return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${N + 4} ${N + 4}" width="176" height="176" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#ffffff"/>${rects}</svg>`;
+    }
+
+    function generateQrPngBlob(text) {
+        return new Promise(resolve => {
+            const { grid, N } = encodeQrMatrix(text);
+            const canvas = document.createElement('canvas');
+            canvas.width = 720; canvas.height = 860;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) { resolve(null); return; }
+
+            const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent-primary').trim() || '#f59e0b';
+            ctx.fillStyle = '#030712';
+            ctx.fillRect(0, 0, 720, 860);
+            ctx.strokeStyle = accent;
+            ctx.lineWidth = 4;
+            ctx.strokeRect(20, 20, 680, 820);
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = accent;
+            ctx.font = 'bold 20px monospace';
+            ctx.fillText('SCAN TO OPEN PORTFOLIO', 360, 76);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 42px sans-serif';
+            ctx.fillText('DEV L KAKKOTH', 360, 128, 620);
+
+            // Crisp white quiet-zone container for pixel-exact QR modules
+            const boxSize = 520;
+            const boxX = (720 - boxSize) / 2;
+            const boxY = 166;
+            ctx.fillStyle = '#ffffff';
+            if (ctx.roundRect) {
+                ctx.beginPath(); ctx.roundRect(boxX, boxY, boxSize, boxSize, 20); ctx.fill();
+            } else {
+                ctx.fillRect(boxX, boxY, boxSize, boxSize);
+            }
+
+            const cell = Math.floor((boxSize - 64) / N);
+            const qrTotal = cell * N;
+            const startX = Math.floor((720 - qrTotal) / 2);
+            const startY = Math.floor(boxY + (boxSize - qrTotal) / 2);
+            ctx.fillStyle = '#030712';
+            for (let r = 0; r < N; r++) {
+                for (let c = 0; c < N; c++) {
+                    if (grid[r][c] === 1) ctx.fillRect(startX + c * cell, startY + r * cell, cell, cell);
+                }
+            }
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '21px monospace';
+            ctx.fillText(text, 360, 744, 620);
+            ctx.fillStyle = accent;
+            ctx.font = 'bold 18px monospace';
+            ctx.fillText('DEV L K  •  Age 10 Origin  •  Hack Club', 360, 788, 620);
+
+            if (canvas.toBlob) canvas.toBlob(blob => resolve(blob), 'image/png');
+            else resolve(null);
+        });
     }
 
     // Downloadable PNG Builder Card Generator (1200x630 Canvas)
@@ -5943,47 +6006,81 @@ footer.site-footer {
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 1200, 630);
 
+        // Soft corner glow & crisp inner frame
+        const glow = ctx.createRadialGradient(1040, 120, 20, 1040, 120, 320);
+        glow.addColorStop(0, 'rgba(245, 158, 11, 0.16)');
+        glow.addColorStop(1, 'transparent');
+        ctx.fillStyle = glow;
+        ctx.fillRect(28, 28, 1144, 574);
+
         ctx.strokeStyle = accent;
         ctx.lineWidth = 3;
         ctx.strokeRect(28, 28, 1144, 574);
 
-        ctx.fillStyle = accent;
+        const maxContentWidth = 1056; // 72px left margin .. 1128px right bound
+        const maxRightX = 72 + maxContentWidth;
+
+        // Top-right DLK emblem badge
+        ctx.fillStyle = 'rgba(255,255,255,0.06)';
+        if (ctx.roundRect) {
+            ctx.beginPath(); ctx.roundRect(1044, 62, 84, 52, 12); ctx.fill();
+            ctx.strokeStyle = accent; ctx.lineWidth = 2; ctx.stroke();
+        } else {
+            ctx.fillRect(1044, 62, 84, 52);
+            ctx.strokeStyle = accent; ctx.lineWidth = 2; ctx.strokeRect(1044, 62, 84, 52);
+        }
+        ctx.fillStyle = '#ffffff';
         ctx.font = 'bold 24px monospace';
-        ctx.fillText('DEV L K  //  DEVELOPER BUILDER CARD', 72, 92);
+        ctx.textAlign = 'center';
+        ctx.fillText('DLK', 1086, 96);
+        ctx.textAlign = 'left';
+
+        ctx.fillStyle = accent;
+        ctx.font = 'bold 23px monospace';
+        ctx.fillText('DEV L K  //  DEVELOPER BUILDER CARD', 72, 92, 940);
 
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 74px sans-serif';
-        ctx.fillText('DEV L KAKKOTH', 72, 186);
+        ctx.font = 'bold 72px sans-serif';
+        ctx.fillText('DEV L KAKKOTH', 72, 184, maxContentWidth);
 
         ctx.fillStyle = '#cbd5e1';
-        ctx.font = '28px sans-serif';
-        ctx.fillText('Coding Since Age 10 (Mobile Screen)  •  Little KITEs 2023–26  •  Hack Club', 72, 244);
+        ctx.font = '27px sans-serif';
+        ctx.fillText('Coding Since Age 10 (Mobile Screen)  •  Little KITEs 2023–26  •  Hack Club', 72, 240, maxContentWidth);
 
+        // Multi-row wrapped pills bounded strictly inside [72 .. 1128]
         const pills = ['18+ Shipped Builds', '4 GitHub Hubs', 'Spider-Man & Marvel Movies', 'Web · Games · Tools · IoT'];
         let px = 72;
+        let py = 286;
         ctx.font = 'bold 21px monospace';
         pills.forEach(p => {
-            const w = ctx.measureText(p).width + 36;
-            ctx.fillStyle = 'rgba(255,255,255,0.08)';
-            ctx.fillRect(px, 294, w, 46);
-            ctx.strokeStyle = accent;
-            ctx.lineWidth = 1.5;
-            ctx.strokeRect(px, 294, w, 46);
+            const w = Math.min(maxContentWidth, ctx.measureText(p).width + 36);
+            if (px + w > maxRightX) {
+                px = 72;
+                py += 58;
+            }
+            ctx.fillStyle = 'rgba(255,255,255,0.07)';
+            if (ctx.roundRect) {
+                ctx.beginPath(); ctx.roundRect(px, py, w, 44, 10); ctx.fill();
+                ctx.strokeStyle = accent; ctx.lineWidth = 1.5; ctx.stroke();
+            } else {
+                ctx.fillRect(px, py, w, 44);
+                ctx.strokeStyle = accent; ctx.lineWidth = 1.5; ctx.strokeRect(px, py, w, 44);
+            }
             ctx.fillStyle = '#ffffff';
-            ctx.fillText(p, px + 18, 324);
-            px += w + 16;
+            ctx.fillText(p, px + 18, py + 29, w - 36);
+            px += w + 14;
         });
 
         const viewsTxt = document.getElementById('uniqueViewCount')?.textContent || 'Live';
         const siteUrl = (location.protocol.startsWith('http') ? location.origin : 'https://devlkakkoth.in');
         ctx.fillStyle = '#94a3b8';
-        ctx.font = '24px monospace';
-        ctx.fillText(`URL: ${siteUrl}   |   Visitors: ${viewsTxt}`, 72, 462);
-        ctx.fillText('GitHub: @dev-l-k   |   Email: admin@devlkakkoth.in', 72, 506);
+        ctx.font = '23px monospace';
+        ctx.fillText(`URL: ${siteUrl}   |   Visitors: ${viewsTxt}`, 72, 470, maxContentWidth);
+        ctx.fillText('GitHub: @dev-l-k   |   Email: admin@devlkakkoth.in', 72, 512, maxContentWidth);
 
         ctx.fillStyle = accent;
         ctx.font = 'bold 22px monospace';
-        ctx.fillText('"Ship fast, learn everything."', 72, 560);
+        ctx.fillText('"Ship fast, learn everything."', 72, 562, maxContentWidth);
 
         const link = document.createElement('a');
         link.download = 'DEV-L-KAKKOTH-Card.png';
@@ -5998,6 +6095,7 @@ footer.site-footer {
     const shareQrBox = document.getElementById('shareQrBox');
     const shareUrlText = document.getElementById('shareUrlText');
     const shareNativeBtn = document.getElementById('shareNativeBtn');
+    const shareDownloadQrBtn = document.getElementById('shareDownloadQrBtn');
     const shareCopyBtn = document.getElementById('shareCopyBtn');
     const shareExportCardBtn = document.getElementById('shareExportCardBtn');
     const btnSharePortfolio = document.getElementById('btnSharePortfolio');
@@ -6023,10 +6121,52 @@ footer.site-footer {
     if (btnSharePortfolio) btnSharePortfolio.addEventListener('click', () => { playTone(620, 'sine', 0.07); openShareModal(); });
     if (shareCloseBtn) shareCloseBtn.addEventListener('click', closeShareModal);
     if (shareModalBackdrop) shareModalBackdrop.addEventListener('click', e => { if (e.target === shareModalBackdrop) closeShareModal(); });
-    if (shareNativeBtn) shareNativeBtn.addEventListener('click', () => {
+    if (shareNativeBtn) shareNativeBtn.addEventListener('click', async () => {
         const url = getShareUrl();
-        if (navigator.share) navigator.share({ title: 'DEV L KAKKOTH | Portfolio', text: 'Check out DEV L KAKKOTH\'s developer portfolio!', url }).catch(() => {});
-        else showToast('Use Copy Link or scan QR below');
+        const caption = `Check out DEV L KAKKOTH's developer portfolio! ${url}`;
+        const qrBlob = await generateQrPngBlob(url);
+        const qrFile = qrBlob ? new File([qrBlob], 'DEV-L-KAKKOTH-QR.png', { type: 'image/png' }) : null;
+
+        if (navigator.share) {
+            if (qrFile && navigator.canShare && navigator.canShare({ files: [qrFile] })) {
+                try {
+                    await navigator.share({
+                        title: 'DEV L KAKKOTH | Portfolio',
+                        text: caption,
+                        files: [qrFile]
+                    });
+                    return;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+            }
+            navigator.share({ title: 'DEV L KAKKOTH | Portfolio', text: caption, url }).catch(() => {});
+        } else if (qrBlob) {
+            const objUrl = URL.createObjectURL(qrBlob);
+            const a = document.createElement('a');
+            a.download = 'DEV-L-KAKKOTH-QR.png';
+            a.href = objUrl;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(objUrl), 2000);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).catch(() => {});
+            }
+            showToast('QR image saved & URL copied for sharing!');
+        } else {
+            showToast('Use Save QR PNG or Copy Link below');
+        }
+    });
+    if (shareDownloadQrBtn) shareDownloadQrBtn.addEventListener('click', async () => {
+        playTone(640, 'triangle', 0.08);
+        const blob = await generateQrPngBlob(getShareUrl());
+        if (!blob) return;
+        const objUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.download = 'DEV-L-KAKKOTH-QR.png';
+        a.href = objUrl;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(objUrl), 2000);
+        showToast('Saved DEV-L-KAKKOTH-QR.png!');
     });
     if (shareCopyBtn) shareCopyBtn.addEventListener('click', () => {
         const url = getShareUrl();
